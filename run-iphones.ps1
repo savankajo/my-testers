@@ -29,8 +29,9 @@ git push
 if ($LASTEXITCODE -ne 0) { Write-Host 'Push failed. Nothing was started.'; exit 1 }
 
 # The iPhone app is a shell that opens the live site, so the website itself is not built here.
+# Capacitor 8 needs Node 22+, and the workflow uses Node 20.
 # No double quotes inside the command: older PowerShell drops them.
-$build = "npm ci && npx cap sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build"
+$build = "npm ci && npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios && xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build"
 gh workflow run agent-testers.yml -f android_personas=none -f "ios_personas=$($groups[$Batch])" `
   -f source_repo=savankajo/FHM -f app_dir=. -f app_id=com.savankajo.fhm -f brief=briefs/fhm.md `
   -f "ios_build=$build" -f ios_app_path=dd/Build/Products/Debug-iphonesimulator/App.app
